@@ -31,8 +31,9 @@
 # 📝 APP NAME, LOGO AND SUB-LINE ⤵️
 #
 name | DSS Fuki
-logo | 
+logo | https://i.postimg.cc/pLs0GpvV/Fuki-2.png
 sub | Vedic
+favicon | https://i.postimg.cc/pLs0GpvV/Fuki-2.png
 #
 # 📝 SCALE OF THE APP LOGO IMAGE (optional) ⤵️
 #
