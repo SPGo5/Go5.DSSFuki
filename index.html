@@ -54,21 +54,14 @@
 .fk-wrap > div { width: 100%; }
 .fk-wrap { position: relative; z-index: 1; width: 100%; max-width: 420px; display: flex; flex-direction: column; }
 .fk-lock { margin-top: 6px; text-align: center; }
-.fk-basic.result-box { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; text-align: left; }
-.fk-id { font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: 0.08em; color: #f5f0e8; }
-.fk-line { font-family: var(--hint-font, 'Quattrocento Sans', sans-serif); font-size: 16px; line-height: 1.5; color: #f5f0e8; }
-.fk-line .fk-k { color: rgba(255,255,255,0.7); }
+.fk-basic.result-box { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; text-align: left; }   /* text = the shared .sp-comment (info font, cream): no local font, size or colour in this app */
 .fk-tbl { width: 100%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 10px; margin-top: 10px; padding: 0 6px; }   /* a table with no lines: aligned columns on the screen itself */
-.fk-tbl > div { font-family: 'Crimson Pro', serif; font-size: 22px; line-height: 1.25; color: #f5f0e8; text-align: left; }
-.fk-d { display: flex; flex-direction: column; gap: 6px; text-align: left; font-family: var(--hint-font, 'Quattrocento Sans', sans-serif); font-size: 16px; line-height: 1.5; color: #f5f0e8; }
+.fk-d { display: flex; flex-direction: column; gap: 6px; }
 .fk-d .fk-gap { height: 4px; }
-.fk-d .sp-cb { font-size: .88em; }
 .fk-all { width: 100%; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; row-gap: 14px; padding: 0 4px; }
-.fk-all > div { font-family: 'Crimson Pro', serif; font-size: 17px; line-height: 1.25; color: #f5f0e8; text-align: left; min-width: 0; }
-.fk-all .fk-h { font-family: var(--hint-font, 'Quattrocento Sans', sans-serif); font-size: 12px; color: rgba(255,255,255,0.55); }
-.fk-all .fk-pl { font-size: 17px; }
-.fk-all .is-cur { color: var(--status-color); }
-.fk-all small { display: block; font-size: 15px; opacity: .85; }
+.fk-all > div { min-width: 0; }
+.fk-all .sp-label { text-align: left; }
+.fk-all .is-cur { color: var(--status-color); }   /* the CURRENT colour */
 </style>
 </head>
 <body>
@@ -497,9 +490,9 @@ function fkFail(d) {
 
 // ── The basic Vedic box (ID, Lagna, Moon Sign): the same on every screen ──
 function fkBasic(p, into) {
-  const b = fkEl('div', 'fk-basic result-box'); b.appendChild(fkEl('div', 'fk-id', p.id));
+  const b = fkEl('div', 'fk-basic result-box'); b.appendChild(fkEl('div', 'sp-comment', p.id));
   [['Lagna', p.lagna], ['Moon Sign', p.moon]].forEach(function (r) {
-    if (!r[1]) return; const l = fkEl('div', 'fk-line'); l.appendChild(fkEl('span', 'fk-k', r[0] + ': ')); l.appendChild(document.createTextNode(r[1])); b.appendChild(l);
+    if (!r[1]) return; const l = fkEl('div', 'sp-comment'); l.appendChild(document.createTextNode(r[0] + ': ' + r[1])); b.appendChild(l);
   });
   return b;
 }
@@ -518,9 +511,9 @@ function fkMode(m) {
   if (!fkHouses) return;
   const rows = fkHouses.signs.map(function (s) { return { sign: s.sign, house: s.house }; });
   if (m === 'house') {
-    rows.filter(function (r) { return r.house > 0; }).sort(function (a, b) { return a.house - b.house; }).forEach(function (r) { t.appendChild(fkEl('div', '', '\uD83C\uDFE1' + r.house)); t.appendChild(fkEl('div', '', r.sign)); });
+    rows.filter(function (r) { return r.house > 0; }).sort(function (a, b) { return a.house - b.house; }).forEach(function (r) { t.appendChild(fkEl('div', 'sp-comment', '\uD83C\uDFE1' + r.house)); t.appendChild(fkEl('div', 'sp-comment', r.sign)); });
   } else {
-    rows.forEach(function (r) { t.appendChild(fkEl('div', '', r.sign)); t.appendChild(fkEl('div', '', r.house ? '\uD83C\uDFE1' + r.house : '—')); });
+    rows.forEach(function (r) { t.appendChild(fkEl('div', 'sp-comment', r.sign)); t.appendChild(fkEl('div', 'sp-comment', r.house ? '\uD83C\uDFE1' + r.house : '—')); });
   }
 }
 
@@ -567,7 +560,7 @@ function fkSince(p, now) { return fkEl('div', '', (p.start > now ? 'Which will s
 function fkOpenDasha() {
   fkLoadDasha(function () {
     goTo('screen-fk-dasha');
-    const now = new Date(), cur = fkCurrent(fkDasha.ps, now), box = fkBasic(fkDasha), d = fkEl('div', 'fk-d');
+    const now = new Date(), cur = fkCurrent(fkDasha.ps, now), box = fkBasic(fkDasha), d = fkEl('div', 'fk-d sp-comment');
     box.appendChild(fkEl('div', 'section-divider'));
     if (cur) {
       d.appendChild(fkEl('div', '', 'Your current Mahadasha is:')); d.appendChild(fkPlanet(cur, true)); d.appendChild(fkSince(cur, now)); d.appendChild(fkYearLine(cur, now));
@@ -578,11 +571,11 @@ function fkOpenDasha() {
 function fkOpenAll() {
   goTo('screen-fk-all'); fkPut('fk-a-basic', fkBasic(fkDasha));
   const now = new Date(), cur = fkCurrent(fkDasha.ps, now), t = document.getElementById('fk-a-tbl'); t.innerHTML = '';
-  ['Mahadasha', 'Start', 'End'].forEach(function (h) { t.appendChild(fkEl('div', 'fk-h', h)); });
+  ['Mahadasha', 'Start', 'End'].forEach(function (h) { t.appendChild(fkEl('div', 'sp-label', h)); });
   fkDasha.ps.forEach(function (p) {
     const c = p === cur, cls = c ? ' is-cur' : '';
-    const a = fkEl('div', 'fk-pl' + cls); a.textContent = p.raw; t.appendChild(a);
-    [p.start, p.end].forEach(function (x) { const e = fkEl('div', cls.trim()); e.appendChild(document.createTextNode(fkIso(x))); e.appendChild(fkEl('small', '', fkClock(x))); t.appendChild(e); });
+    const a = fkEl('div', 'sp-comment' + cls); a.textContent = p.raw; t.appendChild(a);
+    [p.start, p.end].forEach(function (x) { const e = fkEl('div', 'sp-comment' + cls); e.appendChild(document.createTextNode(fkIso(x) + '\n' + fkClock(x))); t.appendChild(e); });
   });
 }
 function fkOpenYear() {
@@ -595,7 +588,7 @@ function fkTense(a, b, now) { return b <= now ? 'was' : a > now ? 'will be' : 'i
 function fkYearResult(Y) {
   const now = new Date(), ys = new Date(Y, 0, 1), ye = new Date(Y + 1, 0, 1);
   const hit = fkDasha.ps.filter(function (p) { return p.start < ye && p.end > ys; });
-  const box = fkEl('div', 'result-box'), d = fkEl('div', 'fk-d'); box.appendChild(d);
+  const box = fkEl('div', 'result-box'), d = fkEl('div', 'fk-d sp-comment'); box.appendChild(d);
   function block(p) { d.appendChild(fkPlanet(p, p === fkCurrent(fkDasha.ps, now))); }
   if (!hit.length) d.appendChild(fkEl('div', '', 'No Mahadasha on record for ' + Y + '.'));
   else if (hit.length === 1) {
