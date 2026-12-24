@@ -35,6 +35,7 @@
   <meta name="color-scheme" content="only light">
   <meta name="darkreader-lock">
   <meta name="theme-color" content="#00004a">
+  <link rel="manifest" href="manifest.json">
   <title>DSS Fuki</title>
   <meta name="apple-mobile-web-app-title" content="Fuki">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -188,6 +189,7 @@
       <div class="fk-tbl" id="fk-h-tbl"></div>
     </div>
   </div>
+  <div class="sp-footer" data-stat="visits_fuki"></div>
 </div>
 
 <!-- MAHADASHA: the current one -->
@@ -205,6 +207,7 @@
       <button class="sp-btn sp-btn--std" type="button" style="width:100%;" onclick="fkOpenYear()">Check Mahadasha for another year</button>
     </div>
   </div>
+  <div class="sp-footer" data-stat="visits_fuki"></div>
 </div>
 
 <!-- MAHADASHA: all of them -->
@@ -219,6 +222,7 @@
     <div id="fk-a-basic"></div>
     <div class="fk-all" id="fk-a-tbl"></div>
   </div>
+  <div class="sp-footer" data-stat="visits_fuki"></div>
 </div>
 
 <!-- MAHADASHA: another year -->
@@ -234,6 +238,7 @@
     <div class="sp-block sp-noshot"><div id="fk-y-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div></div>
     <div id="fk-y-res"></div>
   </div>
+  <div class="sp-footer" data-stat="visits_fuki"></div>
 </div>
 
 <!-- Message pop-up -->
@@ -265,10 +270,10 @@ function goTo(screenId, _fromPopState) {
     try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.search + location.hash); } catch(e) {}
   }
 }
-window.addEventListener('popstate', function(e) { if (e.state && e.state.spgoGuard) return; goTo((e.state && e.state.spgoScreen) || 'screen-fk-main', true); });
+window.addEventListener('popstate', function(e) { if (e.state && e.state.spgoGuard) return; goTo((e.state && e.state.spgoScreen) || 'screen-fk-menu', true); });
 // Back-button floor (shared system, spgo-extras.js): launched on its own -> this home is the last back destination; launched inside SPGo -> back may leave
-if (!(window.SPGo && SPGo.homeGuard && SPGo.homeGuard({ home: 'screen-fk-main' }))) {
-  try { history.replaceState({ spgoScreen: 'screen-fk-main' }, '', location.pathname + location.search + location.hash); } catch(e) {}
+if (!(window.SPGo && SPGo.homeGuard && SPGo.homeGuard({ home: 'screen-fk-menu' }))) {
+  try { history.replaceState({ spgoScreen: 'screen-fk-menu' }, '', location.pathname + location.search + location.hash); } catch(e) {}
 }
 
 // ── JSONP helper ──
