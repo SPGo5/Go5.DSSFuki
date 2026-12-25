@@ -467,6 +467,7 @@ function fkTierOK() {
 }
 function fkEnter() {
   fkHouses = null; fkDasha = null; fkYearPicker = null; document.getElementById('fk-y-picker').innerHTML = '';   // never keep one person's chart for the next sign-in
+  fkPlanetBg('');
   fkFsEnter();
   goTo('screen-fk-menu');
   document.getElementById('fk-back-row').style.display = fkFromKosame() ? 'flex' : 'none';
@@ -559,6 +560,36 @@ function fkYearLine(p, now) {
 }
 function fkSince(p, now) { return fkEl('div', '', (p.start > now ? 'Which will start on ' : 'Which started on ') + fkIso(p.start) + ' at ' + fkClock(p.start)); }
 
+// ── A picture of the planet behind the Mahadasha screens (bg-<planet>.txt, one link per line, one picked at random; empty file = the normal background stays).
+//    Cheap on purpose: ONE still picture, loaded only when needed, faded in; no animation.
+const FK_BGFILE = { sun: 'sun', moo: 'moon', mar: 'mars', rah: 'rahu', jup: 'jupiter', sat: 'saturn', mer: 'mercury', ket: 'ketu', ven: 'venus' };
+const FK_BGSCREENS = ['screen-fk-dasha', 'screen-fk-all', 'screen-fk-year'];
+const fkBgLinks = {};
+function fkBgList(file) {
+  if (fkBgLinks[file]) return fkBgLinks[file];
+  return (fkBgLinks[file] = fetch('bg-' + file + '.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (t) {
+    return t.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x.charAt(0) !== '#'; }).map(function (x) { const k = x.indexOf('|'); return (k < 0 ? x : x.slice(0, k)).trim().replace(/[^\x21-\x7E]/g, encodeURIComponent); }).filter(Boolean);
+  }));
+}
+function fkPlanetBg(key, screens) {
+  const file = FK_BGFILE[key]; screens = screens || FK_BGSCREENS;
+  function reset() { screens.forEach(function (id) { const b = document.querySelector('#' + id + ' > .sp-page-bg'); if (b && b.hasAttribute('data-fk-default')) { b.style.backgroundImage = b.getAttribute('data-fk-default'); b.removeAttribute('data-fk-default'); } }); }
+  if (!file) return reset();
+  fkBgList(file).then(function (list) {
+    if (!list.length) return reset();
+    const u = list[Math.floor(Math.random() * list.length)], img = new Image();
+    img.onload = function () {
+      screens.forEach(function (id) {
+        const b = document.querySelector('#' + id + ' > .sp-page-bg'); if (!b) return;
+        if (!b.hasAttribute('data-fk-default')) b.setAttribute('data-fk-default', b.style.backgroundImage || '');
+        b.style.transition = 'none'; b.style.opacity = '0'; b.style.backgroundImage = 'url("' + u + '")';
+        void b.offsetWidth; b.style.transition = 'opacity .9s ease'; b.style.opacity = '1';
+      });
+    };
+    img.onerror = reset; img.src = u;
+  });
+}
+
 function fkOpenDasha() {
   fkLoadDasha(function () {
     goTo('screen-fk-dasha');
@@ -568,6 +599,7 @@ function fkOpenDasha() {
       d.appendChild(fkEl('div', '', 'Your current Mahadasha is:')); d.appendChild(fkPlanet(cur, true)); d.appendChild(fkSince(cur, now)); d.appendChild(fkYearLine(cur, now));
     } else d.appendChild(fkEl('div', '', 'No Mahadasha on record for today.'));
     box.appendChild(d); fkPut('fk-d-now', box);
+    fkPlanetBg(cur ? cur.key : '');
   });
 }
 function fkOpenAll() {
@@ -605,6 +637,8 @@ function fkYearResult(Y) {
     block(b); d.appendChild(fkEl('div', '', 'Which ' + (b.end > now ? 'will' : 'would') + ' last til ' + fkIso(b.end) + ' at ' + fkClock(b.end))); if (cu === b) d.appendChild(fkYearLine(b, now));
   }
   const h = document.getElementById('fk-y-res'); h.innerHTML = ''; h.appendChild(box);
+  const shown = hit.length ? (hit.filter(function (p) { return p === fkCurrent(fkDasha.ps, now); })[0] || hit[hit.length - 1]) : null;
+  fkPlanetBg(shown ? shown.key : '', ['screen-fk-year']);
 }
 
 // ── Init ──
