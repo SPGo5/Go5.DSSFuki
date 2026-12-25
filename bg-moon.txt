@@ -1,0 +1,6 @@
+# Background pictures for the Moon Mahadasha (Fuki). One DIRECT image link per line (# = note).
+# When a person's Mahadasha is Moon, one of these pictures is shown, dimmed, behind the Mahadasha screens (current, all, another year).
+# With several lines, one is picked at random each time. Format:   image link   (a "| credit text" after the link is allowed and ignored here)
+# Empty (no link) = the normal background of the app stays.
+# Paste your Moon picture links below:
+
