@@ -236,10 +236,11 @@
 
 <!-- Message pop-up -->
 <div id="fk-pop" class="sp-pop">
-  <div class="sp-pop-card light-box sp-oracle-card">
+  <div class="sp-pop-card light-box">
     <button class="sp-pop-x" type="button" aria-label="Close">✕</button>
     <div class="sp-pop-title" id="fk-pop-title"></div>
     <div class="sp-pop-text" id="fk-pop-text"></div>
+    <div class="sp-pop-tech" id="fk-pop-tech"></div>
   </div>
 </div>
 
@@ -449,9 +450,9 @@ function fkSavedEmail() { try { return (JSON.parse(localStorage.getItem('go_save
 function fkEl(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined && txt !== null) e.textContent = txt; return e; }
 function fkBusyShow(t) { document.getElementById('fk-busy-text').textContent = t || 'Loading'; document.getElementById('fk-busy').classList.add('show'); }
 function fkBusyHide() { document.getElementById('fk-busy').classList.remove('show'); }
-function fkShowPop(title, text) {
-  const t = document.getElementById('fk-pop-title'), x = document.getElementById('fk-pop-text');
-  t.classList.add('sp-status'); x.classList.add('sp-status'); t.textContent = title; x.textContent = text;
+function fkShowPop(title, text, tech) {   // the Notice Pop-up (light box); an error shows its Technical detail line
+  document.getElementById('fk-pop-title').textContent = title; document.getElementById('fk-pop-text').textContent = text;
+  const t = document.getElementById('fk-pop-tech'); t.textContent = tech ? 'Technical detail: ' + tech : ''; t.style.display = tech ? '' : 'none';
   document.getElementById('fk-pop').style.display = 'flex';
 }
 function fkClosePop() { document.getElementById('fk-pop').style.display = 'none'; if (fkPopOnClose) { const f = fkPopOnClose; fkPopOnClose = null; f(); } }
@@ -461,7 +462,7 @@ function fkFromKosame() { try { return new URLSearchParams(location.search).get(
 function fkBackToKosame() { location.href = '../Go5.DSSKosame/index.html?resume=1'; }
 function fkTierOK() {
   if (currentTier === 1) return true;
-  fkShowPop('DST subscription\'s required.', 'Fuki is for current DST users only.');
+  fkShowPop('Sorry', 'Fuki is for current DST users only.');
   return false;
 }
 function fkEnter() {
@@ -484,8 +485,9 @@ function fkLoad(action, text) {
   });
 }
 function fkFail(d) {
-  const m = d && d.error === 'no_row' ? 'There is no chart for ' + (d.id || 'your ID code') + ' yet.' : d && d.error === 'tier' ? 'Fuki is for current DST users only.' : d && d.error === 'connection' ? 'Could not reach the server. Please try again.' : 'Something went wrong (' + (d && d.error || 'unknown') + ').';
-  fkShowPop('Sorry', m);
+  const e = d && d.error || 'unknown';
+  const m = e === 'no_row' ? 'There is no chart for ' + (d.id || 'your ID code') + ' yet.' : e === 'tier' ? 'Fuki is for current DST users only.' : e === 'connection' ? 'Could not reach the server. Please try again.' : /^Unknown action/.test(e) ? 'Fuki is not switched on at the server yet.' : 'Something went wrong.';
+  fkShowPop('Sorry', m, (e === 'no_row' || e === 'tier') ? '' : e);
 }
 
 // ── The basic Vedic box (ID, Lagna, Moon Sign): the same on every screen ──
