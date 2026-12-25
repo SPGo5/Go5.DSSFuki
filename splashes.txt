@@ -1,3 +1,10 @@
 # Splash pool for Fuki: one DIRECT image link per line (# = note). One is picked at random each time the app opens.
 # Format:   image link | credit text   (the credit text is OPTIONAL: it shows centre-bottom on the splash while that picture is on; write e.g.  Photo by NAME, source). A line with only a link also works.
 # Empty = a plain dark-blue splash. Paste your own image links below.
+https://i.postimg.cc/7LC6NL2H/DSC02094.jpg | Iwate Spring 2018
+https://i.postimg.cc/jjGj3rHn/DSC02095.jpg | Iwate Spring 2018
+https://i.postimg.cc/LsrsQMt5/DSC02096.jpg | Iwate Spring 2018
+https://i.postimg.cc/3RmxPb1F/DSC02097.jpg | Iwate Spring 2018
+https://i.postimg.cc/Bb3nscwW/DSC02100.jpg | Iwate Spring 2018
+https://i.postimg.cc/prBXdhgP/dsc02112.jpg | Iwate Spring 2018
+https://i.postimg.cc/kXfg3SQy/Helix-Nebula-693952main-pia15817-full-full.jpg | Helix Nebula
