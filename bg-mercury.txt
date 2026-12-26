@@ -3,4 +3,8 @@
 # With several lines, one is picked at random each time. Format:   image link   (a "| credit text" after the link is allowed and ignored here)
 # Empty (no link) = the normal background of the app stays.
 # Paste your Mercury picture links below:
-
+https://i.postimg.cc/Xvkh0QwX/Mercury-mariner-10-first-image-of-mercury-03-23-1974-PIA00437-1920x640.jpg
+https://i.postimg.cc/bJY5YkTb/Mercury-messenger-high-resolution-view-of-mercury-pia-13840.jpg
+https://i.postimg.cc/DZfNfLgy/Mercury-Nasa-PIA11406-orig.jpg
+https://i.postimg.cc/XJNPNd8y/Mercury-NASA-PIA13508.jpg
+https://i.postimg.cc/V6shsnR5/Mercury-PIA11351-orig.jpg
