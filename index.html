@@ -21,7 +21,7 @@
     the current Mahadasha, the year of it (whole years finished + 1) and "N more to go" = the length of the Mahadasha minus the whole years finished. The end of a Mahadasha = the start
     of the next; the 9th ends after its Vimshottari length (Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17, Ketu 7, Venus 20 years).
     Antardashas: the same sheet, rows with B = A (C = number of the Mahadasha they belong to); each ends where the next begins, the 9th where its Mahadasha ends. Shown: the current one (Dasha screen) and those of a chosen year.
-    Buttons: See all Mahadashas / Check Dashas for another year (SPGo.datePicker yearOnly: choosing the year looks it up AT ONCE; limited to the years of the person's own 9 Mahadashas).
+    Buttons: See all Mahadashas (past ones greyed; a double-V button opens the nested Antardashas right below the Mahadasha) / Check Dashas for another year (SPGo.datePicker yearOnly: choosing the year looks it up AT ONCE; limited to the years of the person's own 9 Mahadashas).
   - Opened from Kosame:  ../Go5.DSSFuki/index.html?from=kosame ; the back button of the menu returns to Kosame (?resume=1).
   - Google sign-in redirect address = this page's address -> add  https://spgo5.github.io/Go5.DSSFuki/index.html  in Google Cloud Console.
   - Visit counter uses Stats sheet key "visits_fuki" (add the row to enable).
@@ -59,7 +59,8 @@
 .fk-tbl { width: 100%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 10px; margin-top: 10px; padding: 0 6px; }   /* a table with no lines: aligned columns on the screen itself */
 .fk-d { display: flex; flex-direction: column; gap: 6px; }
 .fk-d .fk-gap { height: 4px; }
-.fk-all { width: 100%; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; row-gap: 14px; padding: 0 4px; }
+.fk-all { width: 100%; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) 32px; column-gap: 10px; row-gap: 14px; padding: 0 4px; align-items: center; }
+.fk-sub { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; row-gap: 10px; }   /* the nested Antardashas (look: shared .sp-nested) */
 .fk-all > div { min-width: 0; }
 .fk-all .sp-label { text-align: left; }
 .fk-all .is-cur { color: var(--status-color); }   /* the CURRENT colour */
@@ -467,7 +468,7 @@ function fkTierOK() {
   return false;
 }
 function fkEnter() {
-  fkHouses = null; fkDasha = null; fkYearPicker = null; document.getElementById('fk-y-picker').innerHTML = '';   // never keep one person's chart for the next sign-in
+  fkHouses = null; fkDasha = null; fkOpenSet = {}; fkYearPicker = null; document.getElementById('fk-y-picker').innerHTML = '';   // never keep one person's chart for the next sign-in
   fkPlanetBg('');
   fkFsEnter();
   goTo('screen-fk-menu');
@@ -615,14 +616,38 @@ function fkOpenDasha() {
     fkPlanetBg(cur ? cur.key : '');
   });
 }
-function fkOpenAll() {
-  goTo('screen-fk-all'); fkPut('fk-a-basic', fkBasic(fkDasha));
+let fkOpenSet = {};   // which Mahadashas show their Antardashas (by number); forgotten at every new sign-in
+const FK_CHEV = '<svg class="sp-chevrons" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>';
+function fkRange(p, cls) {
+  const out = [];
+  [p.start, p.end].forEach(function (x) { const e = fkEl('div', 'sp-comment' + cls); e.appendChild(document.createTextNode(fkIso(x) + '\n' + fkClock(x))); out.push(e); });
+  return out;
+}
+function fkOpenAll() { goTo('screen-fk-all'); fkPut('fk-a-basic', fkBasic(fkDasha)); fkRenderAll(); }
+function fkRenderAll() {
   const now = new Date(), cur = fkCurrent(fkDasha.ps, now), t = document.getElementById('fk-a-tbl'); t.innerHTML = '';
-  ['Mahadasha', 'Start', 'End'].forEach(function (h) { t.appendChild(fkEl('div', 'sp-label', h)); });
+  ['Mahadasha', 'Start', 'End', ''].forEach(function (h) { t.appendChild(fkEl('div', 'sp-label', h)); });
   fkDasha.ps.forEach(function (p) {
-    const c = p === cur, cls = c ? ' is-cur' : '';
-    const a = fkEl('div', 'sp-comment' + cls); a.textContent = p.raw; t.appendChild(a);
-    [p.start, p.end].forEach(function (x) { const e = fkEl('div', 'sp-comment' + cls); e.appendChild(document.createTextNode(fkIso(x) + '\n' + fkClock(x))); t.appendChild(e); });
+    const c = p === cur, past = p.end <= now, cls = c ? ' is-cur' : past ? ' sp-past' : '';
+    t.appendChild(fkEl('div', 'sp-comment' + cls, p.raw));
+    fkRange(p, cls).forEach(function (e) { t.appendChild(e); });
+    const cell = fkEl('div');
+    if (p.ants && p.ants.length) {
+      const open = !!fkOpenSet[p.n], b = fkEl('button', 'sp-chev-btn'); b.type = 'button'; b.innerHTML = FK_CHEV;
+      b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-label', 'Antardashas of ' + p.name);
+      b.onclick = function () { fkOpenSet[p.n] = !fkOpenSet[p.n]; fkRenderAll(); };
+      cell.appendChild(b);
+    }
+    t.appendChild(cell);
+    if (p.ants && p.ants.length && fkOpenSet[p.n]) {
+      const sub = fkEl('div', 'fk-sub sp-nested'), ca = fkCurrent(p.ants, now);
+      p.ants.forEach(function (a) {
+        const k = a === ca ? ' is-cur' : a.end <= now ? ' sp-past' : '';
+        sub.appendChild(fkEl('div', 'sp-comment' + k, a.raw));
+        fkRange(a, k).forEach(function (e) { sub.appendChild(e); });
+      });
+      t.appendChild(sub);
+    }
   });
 }
 function fkOpenYear() {
