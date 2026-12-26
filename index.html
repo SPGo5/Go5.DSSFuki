@@ -1,7 +1,7 @@
 <!-- === FILE: Fuki DSS (Vedic astrology)  |  REPO: Go5.DSSFuki  |  upload it as "index.html" in that repo === -->
 <!--
   ════════════════════════════════════════════════════════════
-  DSS FUKI (Vedic astrology: your houses & signs, your Mahadashas) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
+  DSS FUKI (Vedic astrology: your houses & signs, your Dashas = Mahadashas + Antardashas) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
   ════════════════════════════════════════════════════════════
   Independent app (repo Go5.DSSFuki), part of the DSS family (sibling of Kosame, Kami, Jikan, Tenjiku). Built on the Tenjiku shell.
   Shared design (colours, fonts, buttons, pop-ups, date picker, header, footer):
@@ -20,7 +20,8 @@
   - Your Mahadashas: backend action=fukiDasha (file "DSS Fuki Mahadasha.gs"): 9 Mahadashas (planet, start date, start time). The app compares the sheet times with this device's clock:
     the current Mahadasha, the year of it (whole years finished + 1) and "N more to go" = the length of the Mahadasha minus the whole years finished. The end of a Mahadasha = the start
     of the next; the 9th ends after its Vimshottari length (Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17, Ketu 7, Venus 20 years).
-    Buttons: See all Mahadashas / Check Mahadasha for another year (SPGo.datePicker yearOnly, limited to the years of the person's own 9 Mahadashas).
+    Antardashas: the same sheet, rows with B = A (C = number of the Mahadasha they belong to); each ends where the next begins, the 9th where its Mahadasha ends. Shown: the current one (Dasha screen) and those of a chosen year.
+    Buttons: See all Mahadashas / Check Dashas for another year (SPGo.datePicker yearOnly: choosing the year looks it up AT ONCE; limited to the years of the person's own 9 Mahadashas).
   - Opened from Kosame:  ../Go5.DSSFuki/index.html?from=kosame ; the back button of the menu returns to Kosame (?resume=1).
   - Google sign-in redirect address = this page's address -> add  https://spgo5.github.io/Go5.DSSFuki/index.html  in Google Cloud Console.
   - Visit counter uses Stats sheet key "visits_fuki" (add the row to enable).
@@ -157,7 +158,7 @@
     </div>
     <div class="section-divider"></div>
     <div class="sp-block">
-      <button class="sp-btn sp-btn--std" id="fk-b-dasha" type="button" style="width:100%;" onclick="fkOpenDasha()">Your Mahadashas</button>
+      <button class="sp-btn sp-btn--std" id="fk-b-dasha" type="button" style="width:100%;" onclick="fkOpenDasha()">Your Dashas</button>
       <div class="warning-text fk-lock" id="fk-lock-dasha" style="display:none;">🔒 For current DST users only</div>
     </div>
   </div>
@@ -186,7 +187,7 @@
 </div>
 
 <!-- MAHADASHA: the current one -->
-<div id="screen-fk-dasha" class="screen sp-has-bg" data-screen-name="Mahadasha">
+<div id="screen-fk-dasha" class="screen sp-has-bg" data-screen-name="Dashas">
   <div class="sp-page-bg"></div>
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header" style="max-width:420px; width:100%;">
@@ -197,7 +198,7 @@
     <div id="fk-d-now"></div>
     <div class="sp-block sp-noshot">
       <button class="sp-btn sp-btn--std" type="button" style="width:100%;" onclick="fkOpenAll()">See all Mahadashas</button>
-      <button class="sp-btn sp-btn--std" type="button" style="width:100%;" onclick="fkOpenYear()">Check Mahadasha for another year</button>
+      <button class="sp-btn sp-btn--std" type="button" style="width:100%;" onclick="fkOpenYear()">Check Dashas for another year</button>
     </div>
   </div>
   <div class="sp-footer" data-stat="visits_fuki"></div>
@@ -219,7 +220,7 @@
 </div>
 
 <!-- MAHADASHA: another year -->
-<div id="screen-fk-year" class="screen sp-has-bg" data-screen-name="Mahadasha of a year">
+<div id="screen-fk-year" class="screen sp-has-bg" data-screen-name="Dashas of a year">
   <div class="sp-page-bg"></div>
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header" style="max-width:420px; width:100%;">
@@ -531,19 +532,25 @@ function fkClock(d) { return fkPad2(d.getHours()) + ':' + fkPad2(d.getMinutes())
 function fkNice(d) { const n = d.getDate(), s = (n % 10 === 1 && n !== 11) ? 'st' : (n % 10 === 2 && n !== 12) ? 'nd' : (n % 10 === 3 && n !== 13) ? 'rd' : 'th'; return FK_MON[d.getMonth()] + ' ' + n + s + ', ' + d.getFullYear(); }
 function fkOrd(n) { const s = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] || 'th'); return n + s; }
 function fkPeriods(d) {
-  const ps = d.dashas.map(function (x) { const nm = String(x.planet).replace(/[^A-Za-z]/g, ''); return { raw: x.planet, name: nm, key: nm.slice(0, 3).toLowerCase(), start: fkParse(x.date, x.time), end: null, years: 0 }; }).filter(function (p) { return p.start; });
+  const mk = function (x) { const nm = String(x.planet).replace(/[^A-Za-z]/g, ''); return { raw: x.planet, name: nm, key: nm.slice(0, 3).toLowerCase(), start: fkParse(x.date, x.time), end: null, years: 0 }; };
+  const ps = d.dashas.map(function (x, i) { const p = mk(x); p.n = i + 1; return p; }).filter(function (p) { return p.start; });
   ps.forEach(function (p, i) {
     p.end = i < ps.length - 1 ? ps[i + 1].start : fkAddYears(p.start, FK_YEARS[p.key] || 0);
     p.years = Math.round((p.end - p.start) / (365.2425 * 86400000));
+    // the 9 Antardashas of this Mahadasha (sheet rows "A" with this number): each ends where the next begins, the 9th where the Mahadasha ends
+    const list = ((d.antars || {})[String(p.n)] || []).map(mk).filter(function (a) { return a.start; });
+    list.forEach(function (a, j) { a.end = j < list.length - 1 ? list[j + 1].start : p.end; a.maha = p; });
+    p.ants = list;
   });
   return ps;
 }
+function fkAllAnts(ps) { return ps.reduce(function (a, p) { return a.concat(p.ants || []); }, []).sort(function (x, y) { return x.start - y.start; }); }
 function fkCurrent(ps, now) { return ps.filter(function (p) { return p.start <= now && now < p.end; })[0] || null; }
 function fkElapsed(p, now) { let e = 0; while (fkAddYears(p.start, e + 1) <= now) e++; return e; }   // whole years already finished
 function fkLoadDasha(then) {
   if (!fkTierOK()) return;
   if (fkDasha) return then();
-  fkLoad('fukiDasha', 'Loading your Mahadashas').then(function (d) {
+  fkLoad('fukiDasha', 'Loading your Dashas').then(function (d) {
     if (d.error) return fkFail(d);
     d.ps = fkPeriods(d); if (!d.ps.length) return fkFail({ error: 'no_row', id: d.id });
     fkDasha = d; then();
@@ -558,6 +565,7 @@ function fkYearLine(p, now) {
   l.appendChild(document.createTextNode(' more to go til the next one.'));
   return l;
 }
+function fkLast(p, now) { return fkEl('div', '', 'Which ' + (p.end > now ? 'will' : 'would') + ' last til ' + fkIso(p.end) + ' at ' + fkClock(p.end)); }
 function fkSince(p, now) { return fkEl('div', '', (p.start > now ? 'Which will start on ' : 'Which started on ') + fkIso(p.start) + ' at ' + fkClock(p.start)); }
 
 // ── A picture of the planet behind the Mahadasha screens (bg-<planet>.txt, one link per line, one picked at random; empty file = the normal background stays).
@@ -597,6 +605,11 @@ function fkOpenDasha() {
     box.appendChild(fkEl('div', 'section-divider'));
     if (cur) {
       d.appendChild(fkEl('div', '', 'Your current Mahadasha is:')); d.appendChild(fkPlanet(cur, true)); d.appendChild(fkSince(cur, now)); d.appendChild(fkYearLine(cur, now));
+      const ca = fkCurrent(cur.ants || [], now);
+      if (ca) {
+        d.appendChild(fkEl('div', 'fk-gap'));
+        d.appendChild(fkEl('div', '', 'Your current Antardasha is:')); d.appendChild(fkPlanet(ca, true)); d.appendChild(fkSince(ca, now)); d.appendChild(fkLast(ca, now));
+      }
     } else d.appendChild(fkEl('div', '', 'No Mahadasha on record for today.'));
     box.appendChild(d); fkPut('fk-d-now', box);
     fkPlanetBg(cur ? cur.key : '');
@@ -634,7 +647,27 @@ function fkYearResult(Y) {
     block(a); d.appendChild(fkSince(a, now)); if (cu === a) d.appendChild(fkYearLine(a, now));
     d.appendChild(fkEl('div', 'fk-gap'));
     d.appendChild(fkEl('div', '', 'From ' + fkNice(B) + ' at ' + fkClock(B) + ' onwards, it ' + fkTense(B, ye, now) + ' Mahadasha of'));
-    block(b); d.appendChild(fkEl('div', '', 'Which ' + (b.end > now ? 'will' : 'would') + ' last til ' + fkIso(b.end) + ' at ' + fkClock(b.end))); if (cu === b) d.appendChild(fkYearLine(b, now));
+    block(b); d.appendChild(fkLast(b, now)); if (cu === b) d.appendChild(fkYearLine(b, now));
+  }
+  // the Antardashas of that year (only when the sheet has them)
+  const all = fkAllAnts(fkDasha.ps);
+  if (all.length) {
+    box.appendChild(fkEl('div', 'section-divider'));
+    const e = fkEl('div', 'fk-d sp-comment'); box.appendChild(e);
+    const ah = all.filter(function (a) { return a.start < ye && a.end > ys; }), ca = fkCurrent(all, now);
+    const at = function (x) { return fkNice(x) + ' at ' + fkClock(x); };
+    const ap = function (a) { e.appendChild(fkPlanet(a, a === ca)); };
+    if (!ah.length) e.appendChild(fkEl('div', '', 'No Antardasha on record for ' + Y + '.'));
+    else if (ah.length === 1) {
+      const a = ah[0]; e.appendChild(fkEl('div', '', Y + ' falls into the Antardasha of:')); ap(a); e.appendChild(fkSince(a, now)); e.appendChild(fkLast(a, now));
+    } else ah.forEach(function (a, i) {
+      const n = ah[i + 1];
+      if (i) e.appendChild(fkEl('div', 'fk-gap'));
+      if (i === 0) e.appendChild(fkEl('div', '', 'Until ' + at(n.start) + ' it ' + fkTense(ys, n.start, now) + ' Antardasha of'));
+      else if (n) e.appendChild(fkEl('div', '', 'From ' + at(a.start) + ' until ' + at(n.start) + ', it ' + fkTense(a.start, n.start, now) + ' Antardasha of'));
+      else e.appendChild(fkEl('div', '', 'From ' + at(a.start) + ' onwards, it ' + fkTense(a.start, ye, now) + ' Antardasha of'));
+      ap(a); if (!n) e.appendChild(fkLast(a, now));
+    });
   }
   const h = document.getElementById('fk-y-res'); h.innerHTML = ''; h.appendChild(box);
   const shown = hit.length ? (hit.filter(function (p) { return p === fkCurrent(fkDasha.ps, now); })[0] || hit[hit.length - 1]) : null;
