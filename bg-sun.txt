@@ -3,4 +3,4 @@
 # With several lines, one is picked at random each time. Format:   image link   (a "| credit text" after the link is allowed and ignored here)
 # Empty (no link) = the normal background of the app stays.
 # Paste your Sun picture links below:
-
+https://i.postimg.cc/xdnxgMBw/Sun-December-8-2017-GSFC-20171208-Archive-e001936-orig.jpg
