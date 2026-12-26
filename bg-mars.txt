@@ -3,4 +3,6 @@
 # With several lines, one is picked at random each time. Format:   image link   (a "| credit text" after the link is allowed and ignored here)
 # Empty (no link) = the normal background of the app stays.
 # Paste your Mars picture links below:
-
+https://i.postimg.cc/HLdZ3XfT/Mars-A-Fresh-Crater-near-Sirenum-Fossae-PIA11777.jpg
+https://i.postimg.cc/fbCHPkNt/Mars-mars-globe-valles-marineris-enhanced.jpg
+https://i.postimg.cc/tTgrGyqm/Mars-PIA04304.jpg
