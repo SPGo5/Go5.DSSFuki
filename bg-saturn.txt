@@ -3,4 +3,8 @@
 # With several lines, one is picked at random each time. Format:   image link   (a "| credit text" after the link is allowed and ignored here)
 # Empty (no link) = the normal background of the app stays.
 # Paste your Saturn picture links below:
-
+https://i.postimg.cc/85vTkk3D/Saturn-hubble-saturn-visible-light.jpg
+https://i.postimg.cc/nzmnVV58/Saturn-NASA-pia00024.jpg
+https://i.postimg.cc/26WCjjtP/Saturn-NASA-PIA01364-1.jpg
+https://i.postimg.cc/LXPm44Wc/Saturn-NASA-PIA17474-large.jpg
+https://i.postimg.cc/MTBzZZLg/Saturn-NSSA-saturn-farewell-pia21345.jpg
