@@ -3,4 +3,8 @@
 # With several lines, one is picked at random each time. Format:   image link   (a "| credit text" after the link is allowed and ignored here)
 # Empty (no link) = the normal background of the app stays.
 # Paste your Jupiter picture links below:
-
+https://i.postimg.cc/RhnJBz1V/Jupiter-June-30-2016-hubble-captures-vivid-auroras-in-jupiters-atmosphere-28000029525-o-large.jpg
+https://i.postimg.cc/qqC6Tdcr/jupiter-Juno-Cam-Feb-12-2019-Kevin-M-Gill.jpg
+https://i.postimg.cc/XqyBb0KG/Jupiter-Juno-s-22nd-close-pass-by-Jupiter-on-Sept-12-2019.jpg
+https://i.postimg.cc/D0b4TKQw/Jupiter-Nasa-PIA00358-orig.jpg
+https://i.postimg.cc/mkF1sG3L/Jupiter-Nasa-PIA01527-orig.jpg
