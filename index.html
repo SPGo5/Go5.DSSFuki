@@ -25,7 +25,7 @@
   - Opened from Kosame:  ../Go5.DSSFuki/index.html?from=kosame ; the back button of the menu returns to Kosame (?resume=1).
   - Google sign-in redirect address = this page's address -> add  https://spgo5.github.io/Go5.DSSFuki/index.html  in Google Cloud Console.
   - Visit counter uses Stats sheet key "visits_fuki" (add the row to enable).
-  - Logo: Header_App.txt (logo | link). Page headers: Header_SubApp.txt. Splash pictures: splashes.txt.
+  - Logo: Header_App.txt (logo | link). Page headers: Header_SubApp.txt. Splash pictures: /Go5.SHARED/splashes-fuki.txt (shared with Fuki Charts), then splashes.txt of this app if the shared one is empty.
   ════════════════════════════════════════════════════════════
 -->
 <!DOCTYPE html>
@@ -707,7 +707,7 @@ document.addEventListener('click', function(e) {
 });
 function fkStart() {
   const pop = document.getElementById('fk-pop'); pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.sp-pop-x')) fkClosePop(); });
-  SPGo.splash({ list: 'splashes.txt', fallback: [], key: 'fuki_last_splash', splash: 'fk-splash-bg' });
+  SPGo.splash({ list: ['/Go5.SHARED/splashes-fuki.txt', 'splashes.txt'], fallback: [], key: 'fuki_last_splash', splash: 'fk-splash-bg' });
   SPGo.footer();
   SPGo.header();
   checkOAuthReturn();
