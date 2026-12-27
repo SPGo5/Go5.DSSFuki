@@ -551,13 +551,14 @@ function fkElapsed(p, now) { let e = 0; while (fkAddYears(p.start, e + 1) <= now
 function fkLoadDasha(then) {
   if (!fkTierOK()) return;
   if (fkDasha) return then();
-  fkLoad('fukiDasha', 'Loading your Dashas').then(function (d) {
+  Promise.all([fkLoad('fukiDasha', 'Loading your Dashas'), SPGo.vedicLoad('planets')]).then(function (r) {
+    const d = r[0];
     if (d.error) return fkFail(d);
     d.ps = fkPeriods(d); if (!d.ps.length) return fkFail({ error: 'no_row', id: d.id });
     fkDasha = d; then();
   });
 }
-function fkPlanet(p, cur) { return fkEl('span', 'sp-impact' + (cur ? ' is-current' : ''), p.raw); }
+function fkPlanet(p, cur) { return SPGo.planet(p.raw, { current: !!cur }); }   // shared planet block: name (+🔗), Sanskrit, tagline (Go5.SHARED/planets.txt)
 function fkCB(txt) { return fkEl('span', 'sp-cb', txt); }
 function fkYearLine(p, now) {
   const e = fkElapsed(p, now), l = fkEl('div');
