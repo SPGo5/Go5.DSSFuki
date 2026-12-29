@@ -156,7 +156,7 @@
   <div class="sp-header" data-name="DSS Fuki" data-logo="" data-sub="Vedic"></div>
   <div class="fk-wrap sp-blocks">
     <div class="sp-block">
-      <button class="sp-btn sp-btn--std" id="fk-b-houses" type="button" style="width:100%;" onclick="fkOpenHouses()">🏡 Your houses &amp; signs</button>
+      <button class="sp-btn sp-btn--std" id="fk-b-houses" type="button" style="width:100%;" onclick="fkOpenHouses()">🏡 Houses &amp; ♈ Signs</button>
       <div class="warning-text fk-lock" id="fk-lock-houses" style="display:none;">🔒 For current DST users only</div>
     </div>
     <div class="section-divider"></div>
@@ -510,8 +510,11 @@ function fkPut(id, node) { const h = document.getElementById(id); h.innerHTML = 
 function fkOpenHouses() {
   if (!fkTierOK()) return;
   const go = function () { goTo('screen-fk-houses'); fkPut('fk-h-basic', fkBasic(fkHouses)); fkMode('house'); };
-  if (fkHouses) return go();
-  Promise.all([fkLoad('fukiHouses', 'Loading your chart'), SPGo.vedicLoad('planets'), SPGo.signLordsLoad()]).then(function (r) { const d = r[0]; if (d.error) return fkFail(d); fkHouses = d; go(); });
+  if (fkHouses) return Promise.all([SPGo.vedicLoad('planets'), SPGo.vedicLoad('signs'), SPGo.vedicLoad('houses'), SPGo.symbolsLoad(), SPGo.signLordsLoad()]).then(go);
+  Promise.all([fkLoad('fukiHouses', 'Loading your chart'), SPGo.vedicLoad('planets'), SPGo.vedicLoad('signs'), SPGo.vedicLoad('houses'), SPGo.symbolsLoad(), SPGo.signLordsLoad()]).then(function (r) { const d = r[0]; if (d.error) return fkFail(d); fkHouses = d; go(); });
+}
+function fkTermCell(kind, label) {   // a house / a sign in the table: a pressable word that opens THE Info Box (SPGo.vedicInfo)
+  const c = fkEl('div', 'sp-comment'); c.appendChild(SPGo.termLink(kind, label)); return c;
 }
 function fkLordCell(sign) {   // the Lord(s) of a sign: each one a pressable planet link (Go5.SHARED/Fuki-Sign-Lords.txt + Fuki-Planets.txt)
   const c = fkEl('div', 'sp-comment fk-lords');
@@ -524,9 +527,9 @@ function fkMode(m) {
   if (!fkHouses) return;
   const rows = fkHouses.signs.map(function (s) { return { sign: s.sign, house: s.house }; });
   if (m === 'house') {
-    rows.filter(function (r) { return r.house > 0; }).sort(function (a, b) { return a.house - b.house; }).forEach(function (r) { t.appendChild(fkEl('div', 'sp-comment', '\uD83C\uDFE1' + r.house)); t.appendChild(fkEl('div', 'sp-comment', r.sign)); t.appendChild(fkLordCell(r.sign)); });
+    rows.filter(function (r) { return r.house > 0; }).sort(function (a, b) { return a.house - b.house; }).forEach(function (r) { t.appendChild(fkTermCell('houses', '\uD83C\uDFE1' + r.house)); t.appendChild(fkTermCell('signs', r.sign)); t.appendChild(fkLordCell(r.sign)); });
   } else {
-    rows.forEach(function (r) { t.appendChild(fkEl('div', 'sp-comment', r.sign)); t.appendChild(fkEl('div', 'sp-comment', r.house ? '\uD83C\uDFE1' + r.house : '\u2014')); t.appendChild(fkLordCell(r.sign)); });
+    rows.forEach(function (r) { t.appendChild(fkTermCell('signs', r.sign)); t.appendChild(r.house ? fkTermCell('houses', '\uD83C\uDFE1' + r.house) : fkEl('div', 'sp-comment', '\u2014')); t.appendChild(fkLordCell(r.sign)); });
   }
 }
 
@@ -559,7 +562,7 @@ function fkElapsed(p, now) { let e = 0; while (fkAddYears(p.start, e + 1) <= now
 function fkLoadDasha(then) {
   if (!fkTierOK()) return;
   if (fkDasha) return then();
-  Promise.all([fkLoad('fukiDasha', 'Loading your Dashas'), SPGo.vedicLoad('planets')]).then(function (r) {
+  Promise.all([fkLoad('fukiDasha', 'Loading your Dashas'), SPGo.vedicLoad('planets'), SPGo.symbolsLoad()]).then(function (r) {
     const d = r[0];
     if (d.error) return fkFail(d);
     d.ps = fkPeriods(d); if (!d.ps.length) return fkFail({ error: 'no_row', id: d.id });
@@ -636,8 +639,8 @@ function fkMoreBox(p) {   // "Find out more" + 3 buttons: the planet in Dashas, 
   return box;
 }
 function fkLoadLords(then) {   // the person's houses + the lords file + the Dasha links: all quiet (a failure only means no Lord line)
-  if (fkHouses) return Promise.all([SPGo.vedicLoad('planets'), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS)]).then(then);
-  fkLoad('fukiHouses', 'Loading your chart').then(function (d) { if (!d.error) fkHouses = d; return Promise.all([SPGo.vedicLoad('planets'), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS)]); }).then(then);
+  if (fkHouses) return Promise.all([SPGo.vedicLoad('planets'), SPGo.symbolsLoad(), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS)]).then(then);
+  fkLoad('fukiHouses', 'Loading your chart').then(function (d) { if (!d.error) fkHouses = d; return Promise.all([SPGo.vedicLoad('planets'), SPGo.symbolsLoad(), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS)]); }).then(then);
 }
 function fkOpenDasha() {
   fkLoadDasha(function () { fkLoadLords(function () {
