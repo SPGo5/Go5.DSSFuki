@@ -25,7 +25,7 @@
   - Opened from Kosame:  ../Go5.DSSFuki/index.html?from=kosame ; the back button of the menu returns to Kosame (?resume=1).
   - Google sign-in redirect address = this page's address -> add  https://spgo5.github.io/Go5.DSSFuki/index.html  in Google Cloud Console.
   - Visit counter uses Stats sheet key "visits_fuki" (add the row to enable).
-  - Logo: Header_App.txt (logo | link). Page headers: Header_SubApp.txt. Splash pictures: /Go5.SHARED/splashes-fuki.txt (shared with Fuki Charts), then splashes.txt of this app if the shared one is empty.
+  - Logo: Header_App.txt (logo | link). Page headers: Header_SubApp.txt. Splash pictures: /Go5.SHARED/Fuki-Splashes.txt (shared with Fuki Charts), then splashes.txt of this app if the shared one is empty.
   ════════════════════════════════════════════════════════════
 -->
 <!DOCTYPE html>
@@ -56,7 +56,9 @@
 .fk-wrap { position: relative; z-index: 1; width: 100%; max-width: 420px; display: flex; flex-direction: column; }
 .fk-lock { margin-top: 6px; text-align: center; }
 .fk-basic.result-box { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; text-align: left; }   /* text = the shared .sp-comment (info font, cream): no local font, size or colour in this app */
-.fk-tbl { width: 100%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 10px; margin-top: 10px; padding: 0 6px; }   /* a table with no lines: aligned columns on the screen itself */
+.fk-tbl { width: 100%; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 18px; row-gap: 10px; margin-top: 10px; padding: 0 6px; }   /* a table with no lines: aligned columns on the screen itself */
+.fk-lords { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+#fk-d-ant:empty { display: none; }
 .fk-d { display: flex; flex-direction: column; gap: 6px; }
 .fk-d .fk-gap { height: 4px; }
 .fk-all { width: 100%; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) 32px; column-gap: 10px; row-gap: 14px; padding: 0 4px; align-items: center; }
@@ -197,6 +199,7 @@
   <div class="sp-header" data-name="DSS Fuki" data-logo="" data-sub="Vedic"></div>
   <div class="fk-wrap sp-blocks">
     <div id="fk-d-now"></div>
+    <div id="fk-d-ant"></div>
     <div class="sp-block sp-noshot">
       <button class="sp-btn sp-btn--std" type="button" style="width:100%;" onclick="fkOpenAll()">See all Mahadashas</button>
       <button class="sp-btn sp-btn--std" type="button" style="width:100%;" onclick="fkOpenYear()">Check Dashas for another year</button>
@@ -508,7 +511,12 @@ function fkOpenHouses() {
   if (!fkTierOK()) return;
   const go = function () { goTo('screen-fk-houses'); fkPut('fk-h-basic', fkBasic(fkHouses)); fkMode('house'); };
   if (fkHouses) return go();
-  fkLoad('fukiHouses', 'Loading your chart').then(function (d) { if (d.error) return fkFail(d); fkHouses = d; go(); });
+  Promise.all([fkLoad('fukiHouses', 'Loading your chart'), SPGo.vedicLoad('planets'), SPGo.signLordsLoad()]).then(function (r) { const d = r[0]; if (d.error) return fkFail(d); fkHouses = d; go(); });
+}
+function fkLordCell(sign) {   // the Lord(s) of a sign: each one a pressable planet link (Go5.SHARED/Fuki-Sign-Lords.txt + Fuki-Planets.txt)
+  const c = fkEl('div', 'sp-comment fk-lords');
+  SPGo.signLords(sign).forEach(function (l) { c.appendChild(SPGo.planetLink(l)); });
+  return c;
 }
 function fkMode(m) {
   Array.prototype.forEach.call(document.querySelectorAll('#fk-tgl .sp-tgl'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-m') === m); });
@@ -516,9 +524,9 @@ function fkMode(m) {
   if (!fkHouses) return;
   const rows = fkHouses.signs.map(function (s) { return { sign: s.sign, house: s.house }; });
   if (m === 'house') {
-    rows.filter(function (r) { return r.house > 0; }).sort(function (a, b) { return a.house - b.house; }).forEach(function (r) { t.appendChild(fkEl('div', 'sp-comment', '\uD83C\uDFE1' + r.house)); t.appendChild(fkEl('div', 'sp-comment', r.sign)); });
+    rows.filter(function (r) { return r.house > 0; }).sort(function (a, b) { return a.house - b.house; }).forEach(function (r) { t.appendChild(fkEl('div', 'sp-comment', '\uD83C\uDFE1' + r.house)); t.appendChild(fkEl('div', 'sp-comment', r.sign)); t.appendChild(fkLordCell(r.sign)); });
   } else {
-    rows.forEach(function (r) { t.appendChild(fkEl('div', 'sp-comment', r.sign)); t.appendChild(fkEl('div', 'sp-comment', r.house ? '\uD83C\uDFE1' + r.house : '—')); });
+    rows.forEach(function (r) { t.appendChild(fkEl('div', 'sp-comment', r.sign)); t.appendChild(fkEl('div', 'sp-comment', r.house ? '\uD83C\uDFE1' + r.house : '\u2014')); t.appendChild(fkLordCell(r.sign)); });
   }
 }
 
@@ -558,7 +566,7 @@ function fkLoadDasha(then) {
     fkDasha = d; then();
   });
 }
-function fkPlanet(p, cur) { return SPGo.planet(p.raw, { current: !!cur }); }   // shared planet block: name (+🔗), Sanskrit, tagline (Go5.SHARED/planets.txt)
+function fkPlanet(p, cur) { return SPGo.planet(p.raw, { current: !!cur }); }   // shared planet block: name (+🔗), Sanskrit, tagline (Go5.SHARED/Fuki-Planets.txt)
 function fkCB(txt) { return fkEl('span', 'sp-cb', txt); }
 function fkYearLine(p, now) {
   const e = fkElapsed(p, now), l = fkEl('div');
@@ -600,22 +608,60 @@ function fkPlanetBg(key, screens) {
   });
 }
 
+// the houses whose Lord is this planet (needs the houses of the person; none known = no line)
+function fkLordOf(p) {
+  if (!fkHouses) return [];
+  const k = String(p.raw).replace(/[^A-Za-z]/g, '').toLowerCase().slice(0, 3);
+  return fkHouses.signs.filter(function (s) { return s.house > 0 && SPGo.signLords(s.sign).some(function (l) { return l.replace(/[^A-Za-z]/g, '').toLowerCase().slice(0, 3) === k; }); })
+    .map(function (s) { return s.house; }).sort(function (a, b) { return a - b; });
+}
+function fkPlainName(p) { return String(p.raw).replace(/^[^A-Za-z]+/, ''); }
+function fkLordLine(p) {
+  const hs = fkLordOf(p); if (!hs.length) return null;
+  return fkEl('div', '', fkPlainName(p) + ' is the Lord of your ' + hs.map(function (h) { return '\uD83C\uDFE1' + h; }).join(' & ') + '.');
+}
+const FK_DLINKS = 'Fuki-Dasha-Links.txt';
+function fkLinkBtn(text, url) {   // the shared External Link Button; no link yet = greyed
+  const a = fkEl(url ? 'a' : 'button', 'sp-btn sp-btn--std sp-ext' + (url ? '' : ' grayed')), img = fkEl('img', 'sp-ext-logo');
+  img.setAttribute('data-link', 'logo-fuki'); img.setAttribute('data-alt-emoji', '\uD83D\uDD17'); img.alt = '';
+  a.appendChild(img); const sp = fkEl('span', '', text + ' '); sp.appendChild(fkEl('sub', 'sp-outarrow', '\u2197')); a.appendChild(sp);
+  if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } else { a.type = 'button'; a.disabled = true; }
+  return a;
+}
+function fkMoreBox(p) {   // "Find out more" + 3 buttons: the planet in Dashas, and the Lord of each of its houses in Dashas
+  const k = String(p.raw).replace(/[^A-Za-z]/g, '').toLowerCase(), hs = fkLordOf(p), box = fkEl('div', 'sp-block sp-noshot');
+  box.appendChild(fkEl('div', 'sp-label', 'Find out more \u2935\uFE0F'));
+  box.appendChild(fkLinkBtn(fkPlainName(p) + ' in Dashas', SPGo.keyLink(FK_DLINKS, k)));
+  hs.forEach(function (h) { box.appendChild(fkLinkBtn('\uD83C\uDFE1' + h + '\u2019s Lord in Dashas', SPGo.keyLink(FK_DLINKS, 'house-' + h))); });
+  return box;
+}
+function fkLoadLords(then) {   // the person's houses + the lords file + the Dasha links: all quiet (a failure only means no Lord line)
+  if (fkHouses) return Promise.all([SPGo.vedicLoad('planets'), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS)]).then(then);
+  fkLoad('fukiHouses', 'Loading your chart').then(function (d) { if (!d.error) fkHouses = d; return Promise.all([SPGo.vedicLoad('planets'), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS)]); }).then(then);
+}
 function fkOpenDasha() {
-  fkLoadDasha(function () {
+  fkLoadDasha(function () { fkLoadLords(function () {
     goTo('screen-fk-dasha');
-    const now = new Date(), cur = fkCurrent(fkDasha.ps, now), box = fkBasic(fkDasha), d = fkEl('div', 'fk-d sp-comment');
+    const now = new Date(), cur = fkCurrent(fkDasha.ps, now), box = fkBasic(fkDasha), d = fkEl('div', 'fk-d sp-comment'); let box2 = null;
     box.appendChild(fkEl('div', 'section-divider'));
     if (cur) {
-      d.appendChild(fkEl('div', '', 'Your current Mahadasha is:')); d.appendChild(fkPlanet(cur, true)); d.appendChild(fkSince(cur, now)); d.appendChild(fkYearLine(cur, now));
+      d.appendChild(fkEl('div', '', 'Your current Mahadasha is:')); d.appendChild(fkPlanet(cur, true));
+      const ll = fkLordLine(cur); if (ll) d.appendChild(ll);
+      d.appendChild(fkSince(cur, now)); d.appendChild(fkYearLine(cur, now));
+      if (fkLordOf(cur).length) d.appendChild(fkMoreBox(cur));
       const ca = fkCurrent(cur.ants || [], now);
-      if (ca) {
-        d.appendChild(fkEl('div', 'fk-gap'));
-        d.appendChild(fkEl('div', '', 'Your current Antardasha is:')); d.appendChild(fkPlanet(ca, true)); d.appendChild(fkSince(ca, now)); d.appendChild(fkLast(ca, now));
+      if (ca) {   // the Antardasha has its own box
+        box2 = fkEl('div', 'fk-basic result-box'); const d2 = fkEl('div', 'fk-d sp-comment');
+        d2.appendChild(fkEl('div', '', 'Your current Antardasha is:')); d2.appendChild(fkPlanet(ca, true));
+        const l2 = fkLordLine(ca); if (l2) d2.appendChild(l2);
+        d2.appendChild(fkSince(ca, now)); d2.appendChild(fkLast(ca, now)); box2.appendChild(d2);
       }
     } else d.appendChild(fkEl('div', '', 'No Mahadasha on record for today.'));
     box.appendChild(d); fkPut('fk-d-now', box);
+    if (box2) fkPut('fk-d-ant', box2); else document.getElementById('fk-d-ant').innerHTML = '';
+    SPGo.applyLinks(document.getElementById('fk-d-now'));
     fkPlanetBg(cur ? cur.key : '');
-  });
+  }); });
 }
 let fkOpenSet = {};   // which Mahadashas show their Antardashas (by number); forgotten at every new sign-in
 const FK_CHEV = '<svg class="sp-chevrons" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>';
@@ -708,7 +754,7 @@ document.addEventListener('click', function(e) {
 });
 function fkStart() {
   const pop = document.getElementById('fk-pop'); pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.sp-pop-x')) fkClosePop(); });
-  SPGo.splash({ list: ['/Go5.SHARED/splashes-fuki.txt', 'splashes.txt'], fallback: [], key: 'fuki_last_splash', splash: 'fk-splash-bg' });
+  SPGo.splash({ list: ['/Go5.SHARED/Fuki-Splashes.txt', 'splashes.txt'], fallback: [], key: 'fuki_last_splash', splash: 'fk-splash-bg' });
   SPGo.footer();
   SPGo.header();
   checkOAuthReturn();
