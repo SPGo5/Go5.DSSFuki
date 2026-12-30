@@ -14,7 +14,7 @@
   4. POP-UP = shared .sp-pop / .sp-pop-card / .sp-pop-x.   5. NEVER redeclare spgo-core.js globals with let/const/var. Assign only.  6. Buttons are never red.
 
   HOW IT WORKS
-  - Login -> splash -> menu with 2 buttons. Tier 1 only (the backend checks too). The person is found by the e-mail on the server (never by a typed ID code).
+  - Login -> splash -> menu with 3 buttons (the 3rd, Your Sade Sati, is switched off until it is built). Tier 1 only (the backend checks too). The person is found by the e-mail on the server (never by a typed ID code).
   - Your houses & signs: backend action=fukiHouses (file "DSS Fuki House Signs.gs"). Basic box (ID, Lagna, Moon Sign), the switch 🏡 / ♈♉… (🏡 first by default),
     then 12 rows: house + sign (🏡 mode) or sign + house (♈♉ mode).
   - Your Mahadashas: backend action=fukiDasha (file "DSS Fuki Mahadasha.gs"): 9 Mahadashas (planet, start date, start time). The app compares the sheet times with this device's clock:
@@ -163,6 +163,10 @@
     <div class="sp-block">
       <button class="sp-btn sp-btn--std" id="fk-b-dasha" type="button" style="width:100%;" onclick="fkOpenDasha()">Your Dashas</button>
       <div class="warning-text fk-lock" id="fk-lock-dasha" style="display:none;">🔒 For current DST users only</div>
+    </div>
+    <div class="section-divider"></div>
+    <div class="sp-block">
+      <button class="sp-btn sp-btn--std" id="fk-b-sade" type="button" style="width:100%;" disabled>Your Sade Sati</button>   <!-- not ready yet: switched off; to switch on, remove "disabled" and add onclick -->
     </div>
   </div>
   <div class="sp-footer" data-stat="visits_fuki"></div>
@@ -500,7 +504,7 @@ function fkFail(d) {
 function fkBasic(p, into) {
   const b = fkEl('div', 'fk-basic result-box'); b.appendChild(fkEl('div', 'sp-comment', p.id));
   [['Lagna', p.lagna], ['Moon Sign', p.moon]].forEach(function (r) {
-    if (!r[1]) return; const l = fkEl('div', 'sp-comment'); l.appendChild(document.createTextNode(r[0] + ': ' + r[1])); b.appendChild(l);
+    if (!r[1]) return; const l = fkEl('div', 'sp-comment'); l.appendChild(document.createTextNode(r[0] + ': ')); l.appendChild(SPGo.termLink('signs', r[1])); b.appendChild(l);   // a sign is always pressable (Info Box)
   });
   return b;
 }
@@ -562,7 +566,7 @@ function fkElapsed(p, now) { let e = 0; while (fkAddYears(p.start, e + 1) <= now
 function fkLoadDasha(then) {
   if (!fkTierOK()) return;
   if (fkDasha) return then();
-  Promise.all([fkLoad('fukiDasha', 'Loading your Dashas'), SPGo.vedicLoad('planets'), SPGo.symbolsLoad()]).then(function (r) {
+  Promise.all([fkLoad('fukiDasha', 'Loading your Dashas'), SPGo.vedicLoad('planets'), SPGo.symbolsLoad(), SPGo.vedicLoad('signs'), SPGo.vedicLoad('houses'), SPGo.signLordsLoad()]).then(function (r) {
     const d = r[0];
     if (d.error) return fkFail(d);
     d.ps = fkPeriods(d); if (!d.ps.length) return fkFail({ error: 'no_row', id: d.id });
@@ -621,7 +625,9 @@ function fkLordOf(p) {
 function fkPlainName(p) { return String(p.raw).replace(/^[^A-Za-z]+/, ''); }
 function fkLordLine(p) {
   const hs = fkLordOf(p); if (!hs.length) return null;
-  return fkEl('div', '', fkPlainName(p) + ' is the Lord of your ' + hs.map(function (h) { return '\uD83C\uDFE1' + h; }).join(' & ') + '.');
+  const d = fkEl('div', ''); d.appendChild(SPGo.planetLink(p.raw)); d.appendChild(document.createTextNode(' is the Lord of your '));
+  hs.forEach(function (h, i) { if (i) d.appendChild(document.createTextNode(' & ')); d.appendChild(SPGo.termLink('houses', '\uD83C\uDFE1' + h)); });
+  d.appendChild(document.createTextNode('.')); return d;   // planet and houses are pressable (Info Box)
 }
 const FK_DLINKS = 'Fuki-Dasha-Links.txt';
 function fkLinkBtn(text, url) {   // the shared External Link Button; no link yet = greyed
@@ -639,8 +645,8 @@ function fkMoreBox(p) {   // "Find out more" + 3 buttons: the planet in Dashas, 
   return box;
 }
 function fkLoadLords(then) {   // the person's houses + the lords file + the Dasha links: all quiet (a failure only means no Lord line)
-  if (fkHouses) return Promise.all([SPGo.vedicLoad('planets'), SPGo.symbolsLoad(), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS)]).then(then);
-  fkLoad('fukiHouses', 'Loading your chart').then(function (d) { if (!d.error) fkHouses = d; return Promise.all([SPGo.vedicLoad('planets'), SPGo.symbolsLoad(), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS)]); }).then(then);
+  if (fkHouses) return Promise.all([SPGo.vedicLoad('planets'), SPGo.symbolsLoad(), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS), SPGo.vedicLoad('signs'), SPGo.vedicLoad('houses')]).then(then);
+  fkLoad('fukiHouses', 'Loading your chart').then(function (d) { if (!d.error) fkHouses = d; return Promise.all([SPGo.vedicLoad('planets'), SPGo.symbolsLoad(), SPGo.signLordsLoad(), SPGo.keyLinksLoad(FK_DLINKS), SPGo.vedicLoad('signs'), SPGo.vedicLoad('houses')]); }).then(then);
 }
 function fkOpenDasha() {
   fkLoadDasha(function () { fkLoadLords(function () {
@@ -679,7 +685,7 @@ function fkRenderAll() {
   ['Mahadasha', 'Start', 'End', ''].forEach(function (h) { t.appendChild(fkEl('div', 'sp-label', h)); });
   fkDasha.ps.forEach(function (p) {
     const c = p === cur, past = p.end <= now, cls = c ? ' is-cur' : past ? ' sp-past' : '';
-    t.appendChild(fkEl('div', 'sp-comment' + cls, p.raw));
+    const pc = fkEl('div', 'sp-comment' + cls); pc.appendChild(SPGo.planetLink(p.raw)); t.appendChild(pc);
     fkRange(p, cls).forEach(function (e) { t.appendChild(e); });
     const cell = fkEl('div');
     if (p.ants && p.ants.length) {
@@ -693,7 +699,7 @@ function fkRenderAll() {
       const sub = fkEl('div', 'fk-sub sp-nested'), ca = fkCurrent(p.ants, now);
       p.ants.forEach(function (a) {
         const k = a === ca ? ' is-cur' : a.end <= now ? ' sp-past' : '';
-        sub.appendChild(fkEl('div', 'sp-comment' + k, a.raw));
+        const ac = fkEl('div', 'sp-comment' + k); ac.appendChild(SPGo.planetLink(a.raw)); sub.appendChild(ac);
         fkRange(a, k).forEach(function (e) { sub.appendChild(e); });
       });
       t.appendChild(sub);
