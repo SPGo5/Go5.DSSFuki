@@ -7,6 +7,11 @@
   Shared design (colours, fonts, buttons, pop-ups, date picker, header, footer):
     https://spgo5.github.io/Go5.SHARED/spgo-core.css   spgo-core.js   spgo-extras.js
 
+  WHAT IT IS : the DSS Fuki app (Vedic houses & signs, Dashas, and the door to Your Sade Sati).
+  USED BY    : Go5.DSSKosame (opens it with ?from=kosame); Go5.DSSSadeSati (its back button returns here with ?resume=1).
+  NEEDS      : Go5.SHARED (spgo-core.css/js, spgo-extras.js, Fuki-*.txt); Apps Script actions fukiHouses, fukiDasha, Google login; the sibling app Go5.DSSSadeSati for the 3rd button.
+  IF DELETED : no Vedic chart app; Kosame's link to it and Sade Sati's back button break.
+
   RULES (same as every SPGo app):
   0. INFORMATION IS NEVER BOXED, except the basic Vedic box (ID / Lagna / Moon Sign) and the Mahadasha answer box (.result-box). The houses table has no lines.
   1. PRESSABLE BUTTONS = shared class "sp-btn". Emoji switches = "sp-rng-cur sp-tgl" (the chosen one has is-on and glows, the other is dimmed).
@@ -14,7 +19,7 @@
   4. POP-UP = shared .sp-pop / .sp-pop-card / .sp-pop-x.   5. NEVER redeclare spgo-core.js globals with let/const/var. Assign only.  6. Buttons are never red.
 
   HOW IT WORKS
-  - Login -> splash -> menu with 3 buttons (the 3rd, Your Sade Sati, is switched off until it is built). Tier 1 only (the backend checks too). The person is found by the e-mail on the server (never by a typed ID code).
+  - Login -> splash -> menu with 3 buttons (the 3rd, Your Sade Sati, opens the separate app Go5.DSSSadeSati). Tier 1 only (the backend checks too). The person is found by the e-mail on the server (never by a typed ID code).
   - Your houses & signs: backend action=fukiHouses (file "DSS Fuki House Signs.gs"). Basic box (ID, Lagna, Moon Sign), the switch 🏡 / ♈♉… (🏡 first by default),
     then 12 rows: house + sign (🏡 mode) or sign + house (♈♉ mode).
   - Your Mahadashas: backend action=fukiDasha (file "DSS Fuki Mahadasha.gs"): 9 Mahadashas (planet, start date, start time). The app compares the sheet times with this device's clock:
@@ -166,7 +171,8 @@
     </div>
     <div class="section-divider"></div>
     <div class="sp-block">
-      <button class="sp-btn sp-btn--std" id="fk-b-sade" type="button" style="width:100%;" disabled>Your Sade Sati</button>   <!-- not ready yet: switched off; to switch on, remove "disabled" and add onclick -->
+      <button class="sp-btn sp-btn--std" id="fk-b-sade" type="button" style="width:100%;" onclick="fkOpenSade()">Your Sade Sati</button>
+      <div class="warning-text fk-lock" id="fk-lock-sade" style="display:none;">🔒 For current DST users only</div>
     </div>
   </div>
   <div class="sp-footer" data-stat="visits_fuki"></div>
@@ -481,7 +487,7 @@ function fkEnter() {
   goTo('screen-fk-menu');
   document.getElementById('fk-back-row').style.display = fkFromKosame() ? 'flex' : 'none';
   const t1 = currentTier === 1;
-  ['houses', 'dasha'].forEach(function (k) {
+  ['houses', 'dasha', 'sade'].forEach(function (k) {
     document.getElementById('fk-b-' + k).classList.toggle('grayed', !t1);
     document.getElementById('fk-lock-' + k).style.display = t1 ? 'none' : '';
   });
@@ -509,6 +515,9 @@ function fkBasic(p, into) {
   return b;
 }
 function fkPut(id, node) { const h = document.getElementById(id); h.innerHTML = ''; h.appendChild(node); }
+
+// ── Your Sade Sati: a separate app (repo Go5.DSSSadeSati); it returns here with ?resume=1 ──
+function fkOpenSade() { if (!fkTierOK()) return; location.href = '../Go5.DSSSadeSati/index.html?from=dssfuki'; }
 
 // ── 🏡 Your houses & signs ──
 function fkOpenHouses() {
